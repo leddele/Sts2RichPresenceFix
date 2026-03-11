@@ -1,0 +1,11 @@
+{
+  "id": "Sts2RichPresenceFix",
+  "name": "Steam 详细状态修复 (Rich Presence Fix)",
+  "author": "leddele",
+  "version": "1.0.0",
+  "description": "修复 Mod 角色无法在 Steam 好友列表中显示当前角色、层级和进阶等级的问题。",
+  "entry_point": "Sts2RichPresenceFix.MainFile",
+  "dll_name": "Sts2RichPresenceFix.dll",
+  "pck_name": "Sts2RichPresenceFix",
+  "dependencies": ["BaseLib"]
+}

@@ -1,0 +1,68 @@
+﻿<Project Sdk="Godot.NET.Sdk/4.5.1">
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>true</ImplicitUsings>
+        <Nullable>enable</Nullable> 
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        
+        <!-- 【关键】强制生成的文件名 -->
+        <AssemblyName>Sts2RichPresenceFix</AssemblyName>
+    </PropertyGroup>
+
+    <!-- OS Detection -->
+    <PropertyGroup>
+        <IsWindows>false</IsWindows>
+        <IsWindows Condition="$([MSBuild]::IsOSPlatform('Windows'))">true</IsWindows>
+    </PropertyGroup>
+
+    <!-- Windows 路径配置 -->
+    <PropertyGroup Condition="'$(IsWindows)' == 'true'">
+        <SteamRoot>$(registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamPath)</SteamRoot>
+        <Sts2Path>F:\steam\steamapps\common\Slay the Spire 2</Sts2Path>
+        <Sts2DataDir>$(Sts2Path)/data_sts2_windows_x86_64</Sts2DataDir>
+        <GodotPath>H:\Godot_v4.5.1-stable_mono_win64\Godot_v4.6.1-stable_mono_win64\Godot_v4.5.1-stable_mono_win64.exe</GodotPath>
+        <ModFolderName>Sts2RichPresenceFix</ModFolderName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="0Harmony">
+            <HintPath>$(Sts2DataDir)/0Harmony.dll</HintPath>
+        </Reference>
+        <Reference Include="sts2">
+            <HintPath>$(Sts2DataDir)/sts2.dll</HintPath>
+            <Publicize>true</Publicize>
+        </Reference>
+        <!-- 【关键】Steam 接口库引用 -->
+        <Reference Include="Steamworks.NET">
+            <HintPath>$(Sts2DataDir)/Steamworks.NET.dll</HintPath>
+        </Reference>
+        <Reference Include="BaseLib">
+            <HintPath>$(Sts2Path)/mods/BaseLib.dll</HintPath>
+        </Reference>
+
+        <PackageReference Include="Alchyr.Sts2.ModAnalyzers" Version="*" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="mod_manifest.json" />
+        <None Include="project.godot"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <!-- 自动部署逻辑 -->
+    <Target Name="CopyToModsFolderOnBuild" AfterTargets="PostBuildEvent">
+        <PropertyGroup>
+            <DestDir>$(Sts2Path)\mods\$(ModFolderName)\</DestDir>
+        </PropertyGroup>
+        <Message Text="正在部署 RichPresence 修复模组到: $(DestDir)" Importance="high" />
+        <MakeDir Directories="$(DestDir)" />
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DestDir)" />
+        <Copy SourceFiles="mod_manifest.json" DestinationFolder="$(DestDir)" Condition="Exists('mod_manifest.json')" />
+    </Target>
+</Project>
